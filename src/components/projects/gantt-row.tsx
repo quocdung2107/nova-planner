@@ -40,7 +40,7 @@ function SeparatorRow({ weekCount, onDelete, setNodeRef, style, isDragging, list
     >
       <div className="bg-background border-r flex items-center gap-1 pl-1.5 pr-2">
         <button
-          className="shrink-0 cursor-grab touch-none text-muted-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity"
+          className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
           {...listeners}
           {...attributes}
         >
@@ -103,7 +103,7 @@ export function GanttRow({ item, weekCount, onEdit, onDelete }: GanttRowProps) {
       <div className="z-20 flex items-center gap-1.5 border-r bg-background pl-1.5 pr-3"
         style={{ gridColumn: 1, gridRow: 1 }}>
         <button
-          className="shrink-0 cursor-grab touch-none text-muted-foreground/60 opacity-0 group-hover:opacity-100 transition-opacity"
+          className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
           {...listeners}
           {...attributes}
         >
@@ -124,7 +124,7 @@ export function GanttRow({ item, weekCount, onEdit, onDelete }: GanttRowProps) {
             >
               <span className="truncate">{item.title}</span>
               {item.jira_ticket?.startsWith("http") && (
-                <ExternalLink className="size-3 shrink-0 text-muted-foreground/60" />
+                <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
               )}
             </span>
           </TooltipTrigger>
@@ -138,7 +138,7 @@ export function GanttRow({ item, weekCount, onEdit, onDelete }: GanttRowProps) {
         {item.comment && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <MessageSquare className="size-3.5 shrink-0 text-muted-foreground/60" />
+              <MessageSquare className="size-3.5 shrink-0 text-muted-foreground" />
             </TooltipTrigger>
             <TooltipContent side="right" className="max-w-[200px]">
               <p className="text-xs break-all">{item.comment}</p>

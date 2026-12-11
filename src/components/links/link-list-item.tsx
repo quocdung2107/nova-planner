@@ -40,9 +40,9 @@ export function LinkListItem({ link, onTagClick }: LinkListItemProps) {
   }
 
   return (
-    <div className="group flex items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/50">
+    <div className="group flex items-start gap-3 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
       {/* Favicon */}
-      <div className="flex size-8 shrink-0 items-center justify-center rounded bg-muted overflow-hidden mt-0.5">
+      <div className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted overflow-hidden mt-0.5">
         {link.favicon_url ? (
           <img
             src={link.favicon_url}

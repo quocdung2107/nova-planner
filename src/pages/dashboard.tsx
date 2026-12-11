@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router"
-import { Plus, NotebookPen, Link as LinkIcon, ClipboardList } from "lucide-react"
+import { Plus, NotebookPen, Link as LinkIcon, ClipboardList, ListTodo, Flame, TriangleAlert } from "lucide-react"
 
 import { Button } from "#components/ui/button"
 import { Badge } from "#components/ui/badge"
@@ -16,6 +16,8 @@ import { getProjectCompletion } from "#lib/project-progress"
 import type { TodoPriority } from "#lib/types/todo"
 import { createTodo } from "#lib/todos"
 import { TodoDialog, type TodoFormValues } from "#components/todos/todo-dialog"
+import { Skeleton } from "#components/ui/skeleton"
+import { getProfile } from "#lib/profile"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -86,7 +88,7 @@ function SectionHead({ title, to }: { title: string; to?: string }) {
 function EmptyState({ text }: { text: string }) {
   return (
     <div className="flex items-center justify-center rounded-lg border border-dashed p-6">
-      <p className="text-xs text-muted-foreground/70">{text}</p>
+      <p className="text-sm text-muted-foreground">{text}</p>
     </div>
   )
 }
@@ -101,14 +103,30 @@ export default function DashboardPage() {
   const projects = useProjectsStore(s => s.projects)
   const progress = useProjectsStore(s => s.progress)
 
+  const loading = useTodosStore(s => s.loading) || useNotesStore(s => s.loading) ||
+    useLinksStore(s => s.loading) || useWorkLogsStore(s => s.loading) ||
+    useProjectsStore(s => s.loading)
+  const loadErrors = [
+    useTodosStore(s => s.error), useNotesStore(s => s.error),
+    useLinksStore(s => s.error), useWorkLogsStore(s => s.error),
+    useProjectsStore(s => s.error),
+  ].filter((e): e is string => e !== null)
+
+  const [firstName, setFirstName] = useState<string | null>(null)
+
   const [quickAddOpen, setQuickAddOpen] = useState(false)
 
-  useEffect(() => {
+  function loadAll() {
     useTodosStore.getState().loadTodos()
     useNotesStore.getState().loadNotes()
     useLinksStore.getState().loadLinks()
     useWorkLogsStore.getState().loadWorkLogs()
     useProjectsStore.getState().loadProjects()
+  }
+
+  useEffect(() => {
+    loadAll()
+    getProfile().then(p => setFirstName(p?.name.trim().split(" ")[0] ?? null)).catch(() => {})
   }, [])
 
   const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
@@ -175,7 +193,7 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{greeting()}</h1>
+          <h1 className="text-xl font-semibold tracking-tight">{greeting()}{firstName ? `, ${firstName}` : ""}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {today}
             {overdue.length > 0 && <span className="text-destructive"> · {overdue.length} overdue</span>}
@@ -195,13 +213,65 @@ export default function DashboardPage() {
         onSave={handleQuickAdd}
       />
 
+      {loadErrors.length > 0 && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
+          <TriangleAlert className="size-4 shrink-0 text-destructive" />
+          <p className="flex-1 text-sm">{loadErrors[0]}</p>
+          <Button variant="outline" size="sm" onClick={loadAll}>Try again</Button>
+        </div>
+      )}
+
+      {loading && todos.length === 0 && notes.length === 0 && projects.length === 0 ? (
+        <div className="space-y-3" aria-label="Loading your dashboard">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[76px] rounded-lg" />)}
+          </div>
+          <Skeleton className="h-40 rounded-lg" />
+        </div>
+      ) : !loading && loadErrors.length === 0 &&
+          todos.length === 0 && notes.length === 0 && links.length === 0 &&
+          logs.length === 0 && projects.length === 0 ? (
+        <div className="rounded-xl border bg-card p-6 shadow-xs sm:p-8">
+          <h2 className="text-lg font-semibold tracking-tight">Get started</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your planner is empty — pick a first step. Everything you add stays on this device.
+          </p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <button
+              onClick={() => setQuickAddOpen(true)}
+              className="flex flex-col items-start gap-2 rounded-lg border bg-background p-4 text-left transition-colors hover:border-primary/40 hover:bg-accent/50"
+            >
+              <ListTodo className="size-5 text-accent-ink" />
+              <span className="text-sm font-medium">Create your first task</span>
+              <span className="text-xs text-muted-foreground">Capture what's on your mind</span>
+            </button>
+            <Link
+              to="/habits"
+              className="flex flex-col items-start gap-2 rounded-lg border bg-background p-4 transition-colors hover:border-primary/40 hover:bg-accent/50"
+            >
+              <Flame className="size-5 text-accent-ink" />
+              <span className="text-sm font-medium">Add a habit</span>
+              <span className="text-xs text-muted-foreground">Build a streak, one day at a time</span>
+            </Link>
+            <Link
+              to="/notes"
+              className="flex flex-col items-start gap-2 rounded-lg border bg-background p-4 transition-colors hover:border-primary/40 hover:bg-accent/50"
+            >
+              <NotebookPen className="size-5 text-accent-ink" />
+              <span className="text-sm font-medium">Write a note</span>
+              <span className="text-xs text-muted-foreground">Ideas, lists, anything</span>
+            </Link>
+          </div>
+        </div>
+      ) : (
+      <>
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {stats.map(stat => (
           <Link
             key={stat.label}
             to={stat.to}
-            className="rounded-lg border p-4 transition-colors hover:bg-accent/50"
+            className="rounded-lg border bg-card shadow-xs p-4 transition-colors hover:bg-accent/50"
           >
             <p className="text-2xl font-semibold tabular-nums leading-none">{stat.value}</p>
             <p className="text-xs text-muted-foreground mt-1.5">{stat.label}</p>
@@ -220,7 +290,7 @@ export default function DashboardPage() {
               ) : focus.map(t => {
                 const od = t.due_date! < iso
                 return (
-                  <div key={t.id} className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/50">
+                  <div key={t.id} className="flex items-center gap-3 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
                     <span className={cn("size-2 rounded-full shrink-0", od ? "bg-destructive" : "bg-sky-500")} />
                     <span className="flex-1 text-sm truncate">{t.title}</span>
                     {t.priority && (
@@ -245,7 +315,7 @@ export default function DashboardPage() {
               ) : projects.map(project => {
                 const { pct, isDone, detail } = getProjectCompletion(project, progress[project.id])
                 return (
-                  <div key={project.id} className={cn("rounded-lg border p-3 transition-colors hover:bg-accent/50", isDone && "opacity-60")}>
+                  <div key={project.id} className={cn("rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50", isDone && "opacity-60")}>
                     <div className="flex items-baseline justify-between text-sm mb-2">
                       <span className="font-medium flex items-center gap-2">
                         {project.name}
@@ -273,7 +343,7 @@ export default function DashboardPage() {
               {inProgress.length === 0 ? (
                 <EmptyState text="Nothing in progress right now" />
               ) : inProgress.slice(0, 6).map(todo => (
-                <div key={todo.id} className="flex items-center gap-2.5 rounded-lg border p-3 transition-colors hover:bg-accent/50">
+                <div key={todo.id} className="flex items-center gap-2.5 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
                   <span className="size-2 rounded-full bg-accent-ink shrink-0" />
                   <span className="text-sm truncate">{todo.title}</span>
                 </div>
@@ -292,9 +362,9 @@ export default function DashboardPage() {
                   <Link
                     key={`${item.kind}-${item.id}`}
                     to={item.to}
-                    className="flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-accent/50"
+                    className="flex items-center gap-3 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50"
                   >
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded bg-muted">
+                    <div className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted">
                       <Icon className="size-4 text-muted-foreground" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -308,6 +378,8 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   )
 }

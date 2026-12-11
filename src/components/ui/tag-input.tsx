@@ -136,7 +136,7 @@ export function TagInput({ tags, suggestions = [], onChange, placeholder }: TagI
             onKeyDown={handleKeyDown}
             onFocus={() => { if (filtered.length > 0) setOpen(true) }}
             onBlur={() => { if (inputValue.trim()) addTag(inputValue); else setOpen(false) }}
-            className="h-5 w-28 border-none shadow-none bg-transparent px-1 text-xs focus-visible:ring-0 placeholder:text-muted-foreground/50"
+            className="h-5 w-28 border-none shadow-none bg-transparent px-1 text-xs focus-visible:ring-0 placeholder:text-muted-foreground"
             placeholder={placeholder ?? (tags.length === 0 ? "Add tag…" : "")}
           />
         </div>

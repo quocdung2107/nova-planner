@@ -1,4 +1,5 @@
 import { addDays } from "date-fns"
+import { toast } from "sonner"
 import { create } from "zustand"
 
 import { getHabits, getHabitLogs, toggleHabitLog, toDateString } from "#lib/habits"
@@ -11,6 +12,7 @@ interface HabitsStore {
   habits:      Habit[]
   logsByHabit: Record<string, string[]>   // habit id -> local date strings "yyyy-MM-dd"
   loading:     boolean
+  error:   string | null
 
   loadHabits:  () => Promise<void>
   addHabit:    (habit: Habit) => void
@@ -23,6 +25,7 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
   habits:      [],
   logsByHabit: {},
   loading:     true,
+    error: null,
 
   loadHabits: async () => {
     set({ loading: true })
@@ -38,10 +41,11 @@ export const useHabitsStore = create<HabitsStore>((set, get) => ({
         list.push(log.date)
         logsByHabit[log.habit_id] = list
       }
-      set({ habits, logsByHabit, loading: false })
+      set({ habits, logsByHabit, loading: false, error: null })
     } catch (err) {
       console.error("Failed to load habits:", err)
-      set({ loading: false })
+      set({ loading: false, error: "Couldn't load your habits. Your data is still on this device — try again." })
+      toast.error("Couldn't load your habits. Your data is still on this device — try again.", { id: "load-habits" })
     }
   },
 

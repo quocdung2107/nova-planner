@@ -126,7 +126,7 @@ export function CalendarView() {
         key={todo.id}
         type="button"
         onClick={() => openEdit(todo)}
-        className="flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors hover:bg-accent"
+        className="flex w-full items-center gap-2 rounded-lg border bg-card shadow-xs px-3 py-2 text-left transition-colors hover:bg-accent"
       >
         {todo.priority && (
           <span className={cn("size-2 shrink-0 rounded-full", PRIORITY_DOT[todo.priority])} />
@@ -209,7 +209,7 @@ export function CalendarView() {
                     <span
                       key={t.id}
                       className={cn(
-                        "flex items-center gap-1 truncate rounded bg-muted px-1 py-0.5 text-[11px] leading-tight",
+                        "flex items-center gap-1 truncate rounded-sm bg-muted px-1 py-0.5 text-[11px] leading-tight",
                         t.status === "completed" && "text-muted-foreground line-through"
                       )}
                     >

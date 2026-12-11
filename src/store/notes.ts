@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { toast } from "sonner"
 import { getNotes, searchNotes, createNote as createNoteDAL, setNotePinned } from "#lib/notes"
 import type { Note } from "#lib/types/note"
 
@@ -11,6 +12,7 @@ interface NotesStore {
   notes:      Note[]
   selectedId: string | null
   loading:    boolean
+  error:   string | null
 
   loadNotes:       () => Promise<void>
   refreshNotes:    () => Promise<void>
@@ -27,16 +29,18 @@ export const useNotesStore = create<NotesStore>((set) => ({
   notes:      [],
   selectedId: null,
   loading:    true,
+    error: null,
 
   // Initial load — shows skeleton
   loadNotes: async () => {
     set({ loading: true })
     try {
       const notes = await getNotes()
-      set({ notes, loading: false })
+      set({ notes, loading: false, error: null })
     } catch (err) {
       console.error("Failed to load notes:", err)
-      set({ loading: false })
+      set({ loading: false, error: "Couldn't load your notes. Your data is still on this device — try again." })
+      toast.error("Couldn't load your notes. Your data is still on this device — try again.", { id: "load-notes" })
     }
   },
 

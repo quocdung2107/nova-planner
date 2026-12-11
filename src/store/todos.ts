@@ -1,10 +1,12 @@
 import { create } from "zustand"
+import { toast } from "sonner"
 import { getTodos } from "#lib/todos"
 import type { Todo } from "#lib/types/todo"
 
 interface TodosStore {
   todos:   Todo[]
   loading: boolean
+  error:   string | null
 
   loadTodos:    () => Promise<void>
   refreshTodos: () => Promise<void>
@@ -20,16 +22,18 @@ interface TodosStore {
 export const useTodosStore = create<TodosStore>((set) => ({
   todos:   [],
   loading: true,
+    error: null,
 
   // Initial load — shows skeleton
   loadTodos: async () => {
     set({ loading: true })
     try {
       const todos = await getTodos()
-      set({ todos, loading: false })
+      set({ todos, loading: false, error: null })
     } catch (err) {
       console.error("Failed to load todos:", err)
-      set({ loading: false })
+      set({ loading: false, error: "Couldn't load your tasks. Your data is still on this device — try again." })
+      toast.error("Couldn't load your tasks. Your data is still on this device — try again.", { id: "load-todos" })
     }
   },
 

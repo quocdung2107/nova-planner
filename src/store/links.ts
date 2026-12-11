@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { toast } from "sonner"
 import { getLinksPage, getAllUsedTags, LINKS_PAGE_SIZE } from "#lib/links"
 import type { LinksPageCursor } from "#lib/links"
 import type { LinkWithTags } from "#lib/types/link"
@@ -13,6 +14,7 @@ interface LinksStore {
   links:       LinkWithTags[]
   allTags:     string[]
   loading:     boolean
+  error:   string | null
   mode:        LinksMode
   query:       string
   tag:         string | null
@@ -35,6 +37,7 @@ export const useLinksStore = create<LinksStore>((set, get) => ({
   links:       [],
   allTags:     [],
   loading:     true,
+    error: null,
   mode:        "all",
   query:       "",
   tag:         null,
@@ -51,11 +54,12 @@ export const useLinksStore = create<LinksStore>((set, get) => ({
         getAllUsedTags(),
       ])
       if (gen !== linksGeneration) return
-      set({ links, allTags, cursor: nextCursor, hasMore: nextCursor !== null, loading: false })
+      set({ links, allTags, cursor: nextCursor, hasMore: nextCursor !== null, loading: false, error: null })
     } catch (err) {
       if (gen !== linksGeneration) return
       console.error("Failed to load links:", err)
-      set({ loading: false })
+      set({ loading: false, error: "Couldn't load your saved links. Your data is still on this device — try again." })
+      toast.error("Couldn't load your saved links. Your data is still on this device — try again.", { id: "load-links" })
     }
   },
 

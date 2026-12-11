@@ -36,8 +36,8 @@ export async function getProfile(): Promise<UserProfile | null> {
     getSetting("profile_name"),
     getSetting("profile_email"),
   ])
-  if (!name || !email) return null
-  return { name, email }
+  if (!name) return null
+  return { name, email: email ?? "" }
 }
 
 export async function saveProfile(profile: UserProfile): Promise<void> {
@@ -50,15 +50,4 @@ export async function saveProfile(profile: UserProfile): Promise<void> {
     const { syncTodos } = await import("#lib/sync")
     syncTodos({ silent: true }).catch(err => console.warn("Profile sync failed:", err))
   }
-}
-
-// ── Gravatar (SHA-256, supported by Gravatar since 2024) ──────────
-
-export async function gravatarUrl(email: string, size = 80): Promise<string> {
-  const normalized = email.toLowerCase().trim()
-  const buffer     = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized))
-  const hash       = Array.from(new Uint8Array(buffer))
-    .map(b => b.toString(16).padStart(2, "0"))
-    .join("")
-  return `https://gravatar.com/avatar/${hash}?s=${size}&d=identicon`
 }

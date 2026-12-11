@@ -403,7 +403,7 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
       <div className="px-5 pt-4 pb-2 shrink-0 space-y-2">
         <input
           ref={titleInputRef}
-          className="w-full bg-transparent text-xl font-semibold outline-none placeholder:text-muted-foreground/40"
+          className="w-full bg-transparent text-xl font-semibold outline-none placeholder:text-muted-foreground"
           placeholder="Untitled"
           value={title}
           onChange={e => handleTitleChange(e.target.value)}

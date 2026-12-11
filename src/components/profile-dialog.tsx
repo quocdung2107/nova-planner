@@ -27,7 +27,7 @@ import { getPdfFooterTemplate, setPdfFooterTemplate, DEFAULT_PDF_FOOTER_TEMPLATE
 
 const schema = z.object({
   name:  z.string().min(1, "Name is required"),
-  email: z.string().email("Enter a valid email"),
+  email: z.string().email("Enter a valid email").optional().or(z.literal("")),
   pdfFooter: z.string(),
 })
 
@@ -54,7 +54,7 @@ export function ProfileDialog({ open, onOpenChange, onSaved }: ProfileDialogProp
   }, [open, form])
 
   async function handleSubmit(values: Values) {
-    const profile: UserProfile = { name: values.name, email: values.email }
+    const profile: UserProfile = { name: values.name, email: values.email ?? "" }
     await Promise.all([
       saveProfile(profile),
       setPdfFooterTemplate(values.pdfFooter),
@@ -75,7 +75,7 @@ export function ProfileDialog({ open, onOpenChange, onSaved }: ProfileDialogProp
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Full name</FormLabel>
-                  <FormControl><Input placeholder="Alex Johnson" {...field} /></FormControl>
+                  <FormControl><Input placeholder="Your name" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}
@@ -83,8 +83,8 @@ export function ProfileDialog({ open, onOpenChange, onSaved }: ProfileDialogProp
             <FormField control={form.control} name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
-                  <FormControl><Input type="email" placeholder="alex@example.com" {...field} /></FormControl>
+                  <FormLabel>Email <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                  <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>
               )}

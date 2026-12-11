@@ -35,16 +35,11 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <a href="#">
-                <div className="border-border bg-sidebar-accent flex aspect-square size-8 items-center justify-center rounded-lg border">
-                  <img src={logoLight} alt="NOVA Planner" className="size-5 dark:hidden" />
-                  <img src={logoDark} alt="NOVA Planner" className="hidden size-5 dark:block" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold">NOVA Planner</span>
-                  <span className="text-xs text-muted-foreground">v0.1.0</span>
-                </div>
-              </a>
+              <NavLink to="/dashboard" aria-label="NOVA Planner — go to Dashboard">
+                <img src={logoLight} alt="" className="size-8 shrink-0 dark:hidden" />
+                <img src={logoDark} alt="" className="hidden size-8 shrink-0 dark:block" />
+                <span className="text-base font-semibold tracking-tight">NOVA Planner</span>
+              </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -141,8 +141,8 @@ export function AddLinkDialog({ open, onOpenChange }: AddLinkDialogProps) {
           {step === "confirm" && meta && (
             <>
               {/* Preview card */}
-              <div className="flex items-center gap-2.5 rounded-lg border p-2.5">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded bg-muted overflow-hidden">
+              <div className="flex items-center gap-2.5 rounded-lg border bg-card shadow-xs p-2.5">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted overflow-hidden">
                   <img
                     src={meta.favicon_url}
                     alt=""

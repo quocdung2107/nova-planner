@@ -50,7 +50,7 @@ export function PhaseManagerDialog({ open, onOpenChange }: PhaseManagerDialogPro
             {phases.map((phase, i) => {
               const count = itemCountForPhase(phase.id)
               return (
-                <div key={phase.id} className="flex items-center gap-2 rounded-lg border px-3 py-2">
+                <div key={phase.id} className="flex items-center gap-2 rounded-lg border bg-card shadow-xs px-3 py-2">
                   <span className="size-4 rounded-sm shrink-0" style={{ background: phase.color }} />
                   <span className="flex-1 text-sm">{phase.name}</span>
                   <span className="text-xs text-muted-foreground">{count} item{count !== 1 ? "s" : ""}</span>
@@ -81,7 +81,7 @@ export function PhaseManagerDialog({ open, onOpenChange }: PhaseManagerDialogPro
               type="color"
               value={newColor}
               onChange={e => setNewColor(e.target.value)}
-              className="size-8 shrink-0 rounded cursor-pointer border border-input"
+              className="size-8 shrink-0 rounded-sm cursor-pointer border border-input"
             />
             <Input
               placeholder="Phase name…"

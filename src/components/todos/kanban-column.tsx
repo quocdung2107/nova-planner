@@ -89,7 +89,7 @@ export function KanbanColumn({ status, todos, isDropTarget, onAdd, onEdit, onDel
         <SortableContext items={todos.map(t => t.id)} strategy={verticalListSortingStrategy}>
           {todos.length === 0 ? (
             <div className="h-full min-h-28 flex items-center justify-center rounded-lg border border-dashed border-border/60 m-1">
-              <p className="text-xs text-muted-foreground/70">Drop items here</p>
+              <p className="text-xs text-muted-foreground">Drop items here</p>
             </div>
           ) : (
             <div className="flex flex-col gap-2">

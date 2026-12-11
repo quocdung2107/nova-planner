@@ -139,8 +139,8 @@ export function LinkList() {
       {loading ? (
         <div className="space-y-2">
           {[1, 2, 3].map(i => (
-            <div key={i} className="flex items-start gap-3 rounded-lg border p-3">
-              <Skeleton className="size-8 rounded shrink-0" />
+            <div key={i} className="flex items-start gap-3 rounded-lg border bg-card shadow-xs p-3">
+              <Skeleton className="size-8 rounded-sm shrink-0" />
               <div className="flex-1 space-y-1.5">
                 <Skeleton className="h-4 w-2/3" />
                 <Skeleton className="h-3 w-1/4" />
@@ -185,8 +185,8 @@ export function LinkList() {
           {loadingMore && (
             <div className="space-y-2 py-2">
               {[1, 2].map(i => (
-                <div key={i} className="flex items-start gap-3 rounded-lg border p-3">
-                  <Skeleton className="size-8 rounded shrink-0" />
+                <div key={i} className="flex items-start gap-3 rounded-lg border bg-card shadow-xs p-3">
+                  <Skeleton className="size-8 rounded-sm shrink-0" />
                   <div className="flex-1 space-y-1.5">
                     <Skeleton className="h-4 w-2/3" />
                     <Skeleton className="h-3 w-1/4" />

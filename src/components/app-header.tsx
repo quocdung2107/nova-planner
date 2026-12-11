@@ -53,7 +53,7 @@ export function AppHeader() {
         >
           <Search className="size-3.5" />
           <span className="hidden md:inline">Search…</span>
-          <kbd className="pointer-events-none hidden h-5 items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:flex">
+          <kbd className="pointer-events-none hidden h-5 items-center gap-0.5 rounded-sm border bg-muted px-1.5 font-mono text-[10px] font-medium sm:flex">
             Ctrl K
           </kbd>
         </Button>

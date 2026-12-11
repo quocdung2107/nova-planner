@@ -31,6 +31,34 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@expo-google-fonts/inter/500Medium_Italic/Inter_500Medium_Italic.ttf") format("truetype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../node_modules/@expo-google-fonts/inter/600SemiBold_Italic/Inter_600SemiBold_Italic.ttf") format("truetype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
   font-family: "JetBrains Mono";
   src: url("../node_modules/@expo-google-fonts/jetbrains-mono/400Regular/JetBrainsMono_400Regular.ttf") format("truetype");
   font-weight: 400;

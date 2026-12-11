@@ -139,7 +139,7 @@ export function HabitsView() {
           const week   = weeklyDoneCount(dates, today)
           const colors = habitColor(habit.color)
           return (
-            <div key={habit.id} className="rounded-xl border p-4">
+            <div key={habit.id} className="rounded-xl border bg-card shadow-xs p-4">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                   <span className={cn("size-3 shrink-0 rounded-full", colors.dot)} />

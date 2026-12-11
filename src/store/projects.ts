@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { toast } from "sonner"
 import {
   getProjects, createProject, reorderProjects,
   getPhasesForProject, createPhase, updatePhase, deletePhase,
@@ -24,6 +25,7 @@ interface ProjectsStore {
   phases:      ProjectPhase[]
   workItems:   WorkItemWithPhase[]
   loading:     boolean
+  error:   string | null
   progress:    Record<string, ProjectProgressStat>
 
   loadProjects:       () => Promise<void>
@@ -53,6 +55,7 @@ export const useProjectsStore = create<ProjectsStore>((set, get) => ({
   phases:     [],
   workItems:  [],
   loading:    true,
+    error: null,
   progress:   {},
 
   loadProjects: async () => {
@@ -65,10 +68,11 @@ export const useProjectsStore = create<ProjectsStore>((set, get) => ({
           return [] as ProjectProgress[]
         }),
       ])
-      set({ projects, progress: toProgressMap(progress), loading: false })
+      set({ projects, progress: toProgressMap(progress), loading: false, error: null })
     } catch (err) {
       console.error("Failed to load projects:", err)
-      set({ loading: false })
+      set({ loading: false, error: "Couldn't load your projects. Your data is still on this device — try again." })
+      toast.error("Couldn't load your projects. Your data is still on this device — try again.", { id: "load-projects" })
     }
   },
 

@@ -1,4 +1,5 @@
 import { create } from "zustand"
+import { toast } from "sonner"
 import { getWorkLogs, getAllUsedTags } from "#lib/work-logs"
 import { groupByWeek, type WeekGroup } from "#lib/week-groups"
 import type { WorkLogWithTags } from "#lib/types/work-log"
@@ -9,6 +10,7 @@ interface WorkLogsStore {
   groups:     WeekGroup[]
   allTags:    string[]
   loading:    boolean
+  error:   string | null
   filter:     WorkLogFilter
 
   loadWorkLogs:    () => Promise<void>
@@ -29,16 +31,18 @@ export const useWorkLogsStore = create<WorkLogsStore>((set, get) => ({
   groups:  [],
   allTags: [],
   loading: true,
+    error: null,
   filter:  {},
 
   loadWorkLogs: async () => {
     set({ loading: true })
     try {
       const [logs, allTags] = await Promise.all([getWorkLogs(), getAllUsedTags()])
-      set({ logs, groups: buildGroups(logs), allTags, loading: false })
+      set({ logs, groups: buildGroups(logs), allTags, loading: false, error: null })
     } catch (err) {
       console.error("Failed to load work logs:", err)
-      set({ loading: false })
+      set({ loading: false, error: "Couldn't load your work log. Your data is still on this device — try again." })
+      toast.error("Couldn't load your work log. Your data is still on this device — try again.", { id: "load-work-logs" })
     }
   },
 
