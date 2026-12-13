@@ -1,3 +1,5 @@
+import { formatDateTime } from "#lib/format-date"
+
 export interface Note {
   id:         string
   title:      string | null   // null = show formatted created_at as display title
@@ -23,5 +25,5 @@ export type UpdateNoteInput = Partial<Pick<Note, "title" | "content">>
 export function noteDisplayTitle(note: Pick<Note, "title" | "created_at">): string {
   if (note.title?.trim()) return note.title
   const d = new Date(note.created_at)
-  return d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+  return formatDateTime(d, { dateStyle: "medium", timeStyle: "short" })
 }

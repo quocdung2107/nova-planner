@@ -1,4 +1,5 @@
 import type { WorkLogWithTags } from "#lib/types/work-log"
+import { formatDate } from "#lib/format-date"
 
 export interface WeekGroup {
   label:   string   // "This week" | "Last week" | "Week of Jul 7"
@@ -49,7 +50,7 @@ function getWeekLabel(dateStr: string): string {
   // Older: "Week of Jul 7"
   const monday    = getMondayOf(dateStr)
   const thisYear  = new Date().getFullYear()
-  const formatted = monday.toLocaleDateString(undefined, {
+  const formatted = formatDate(monday, {
     month: "short",
     day:   "numeric",
     ...(monday.getFullYear() !== thisYear ? { year: "numeric" } : {}),

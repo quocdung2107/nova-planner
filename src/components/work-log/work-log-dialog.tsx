@@ -113,7 +113,7 @@ export function WorkLogDialog({ open, onOpenChange, log }: WorkLogDialogProps) {
           {/* Description */}
           <div className="space-y-2">
             <Label>
-              Description <span className="text-muted-foreground font-normal">(optional)</span>
+              Description
             </Label>
             <Textarea
               placeholder="Add more details…"
@@ -139,7 +139,7 @@ export function WorkLogDialog({ open, onOpenChange, log }: WorkLogDialogProps) {
           {/* Tags */}
           <div className="space-y-2">
             <Label>
-              Tags <span className="text-muted-foreground font-normal">(optional)</span>
+              Tags
             </Label>
             <WorkLogTagInput tags={tags} suggestions={allTags} onChange={setTags} />
           </div>

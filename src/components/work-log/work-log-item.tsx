@@ -12,8 +12,10 @@ import {
   AlertDialogTitle,
 } from "#components/ui/alert-dialog"
 import { TagBadge } from "#components/ui/tag-input"
-import { Button, buttonVariants } from "#components/ui/button"
+import { buttonVariants } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import { cn } from "#lib/utils"
+import { formatDate as formatDateLocale } from "#lib/format-date"
 import { deleteWorkLog } from "#lib/work-logs"
 import { useWorkLogsStore } from "#store/work-logs"
 import type { WorkLogWithTags } from "#lib/types/work-log"
@@ -23,7 +25,7 @@ const CURRENT_YEAR = new Date().getFullYear()
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number)
   const date = new Date(y, m - 1, d)
-  return date.toLocaleDateString(undefined, {
+  return formatDateLocale(date, {
     weekday: "short",
     month:   "short",
     day:     "numeric",
@@ -80,18 +82,20 @@ export function WorkLogItem({ log, onEdit }: WorkLogItemProps) {
       </div>
 
       {/* Actions — hover reveal */}
-      <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Button variant="ghost" size="icon-sm" onClick={() => onEdit(log)}>
+      <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+        <IconButton label={`Edit entry ${log.title}`} tooltip="Edit entry" variant="ghost" size="icon-sm" onClick={() => onEdit(log)}>
           <Pencil className="size-3.5" />
-        </Button>
-        <Button
+        </IconButton>
+        <IconButton
+          label={`Delete entry ${log.title}`}
+          tooltip="Delete entry"
           variant="ghost"
           size="icon-sm"
           className="text-muted-foreground hover:text-destructive"
           onClick={() => setDeleteConfirmOpen(true)}
         >
           <Trash2 className="size-3.5" />
-        </Button>
+        </IconButton>
       </div>
 
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>

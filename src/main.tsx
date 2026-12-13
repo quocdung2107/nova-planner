@@ -9,7 +9,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark">
-        <TooltipProvider>
+        <TooltipProvider delayDuration={300}>
           <App />
         </TooltipProvider>
       </ThemeProvider>

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Settings, Pencil, Plus, SeparatorHorizontal } from "lucide-react"
 import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import { Separator } from "#components/ui/separator"
 import { ProjectDialog } from "./project-dialog"
 import { PhaseManagerDialog } from "./phase-manager-dialog"
@@ -55,9 +56,9 @@ export function ProjectHeader({ project }: ProjectHeaderProps) {
             <Settings className="size-3.5" />
             Phases
           </Button>
-          <Button variant="ghost" size="icon-sm" onClick={() => setEditOpen(true)}>
-            <Pencil className="size-4" />
-          </Button>
+          <IconButton label={`Edit project ${project.name}`} tooltip="Edit project" variant="ghost" size="icon-sm" onClick={() => setEditOpen(true)}>
+            <Pencil className="size-3.5" />
+          </IconButton>
         </div>
       </div>
 

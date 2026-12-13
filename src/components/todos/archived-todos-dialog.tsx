@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Archive, RotateCcw, Trash2 } from "lucide-react"
 
 import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import {
   Dialog,
   DialogContent,
@@ -70,7 +71,7 @@ export function ArchivedTodosDialog({ open, onOpenChange }: ArchivedTodosDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader className="flex-row items-center justify-between gap-2 space-y-0 pr-6">
-          <DialogTitle>Archived todos</DialogTitle>
+          <DialogTitle>Archived tasks</DialogTitle>
           {archived.length > 0 && (
             <Button
               variant="ghost"
@@ -93,7 +94,7 @@ export function ArchivedTodosDialog({ open, onOpenChange }: ArchivedTodosDialogP
           ) : archived.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 py-10 text-muted-foreground">
               <Archive className="size-8 opacity-40" />
-              <p className="text-sm">No archived todos</p>
+              <p className="text-sm">No archived tasks</p>
             </div>
           ) : (
             <div className="flex flex-col gap-1.5">
@@ -105,24 +106,26 @@ export function ArchivedTodosDialog({ open, onOpenChange }: ArchivedTodosDialogP
                   <p className="flex-1 min-w-0 text-sm font-medium leading-snug line-clamp-1">
                     {todo.title}
                   </p>
-                  <Button
+                  <IconButton
+                    label={`Restore ${todo.title}`}
+                    tooltip="Restore"
                     variant="ghost"
                     size="icon-sm"
                     className="shrink-0 text-muted-foreground hover:text-foreground"
                     onClick={() => handleRestore(todo)}
-                    title="Restore"
                   >
                     <RotateCcw className="size-3.5" />
-                  </Button>
-                  <Button
+                  </IconButton>
+                  <IconButton
+                    label={`Delete ${todo.title} permanently`}
+                    tooltip="Delete permanently"
                     variant="ghost"
                     size="icon-sm"
                     className="shrink-0 text-muted-foreground hover:text-destructive"
                     onClick={() => handleDelete(todo)}
-                    title="Delete permanently"
                   >
                     <Trash2 className="size-3.5" />
-                  </Button>
+                  </IconButton>
                 </div>
               ))}
             </div>

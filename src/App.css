@@ -138,3 +138,14 @@
   filter: invert(1);
 }
 
+
+/* Page transition signature (audit T1/GĐ6): a barely-there fade+rise on
+   route change, no animation library. Disabled for reduced motion. */
+@keyframes nova-page-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.nova-page-in { animation: nova-page-in 150ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .nova-page-in { animation: none; }
+}

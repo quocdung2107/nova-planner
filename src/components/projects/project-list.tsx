@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useSearchParams } from "react-router"
 import {
   DndContext,
   DragEndEvent,
@@ -11,7 +12,8 @@ import {
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { GripVertical, Plus } from "lucide-react"
-import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/ui/tooltip"
 import { Skeleton } from "#components/ui/skeleton"
 import { cn } from "#lib/utils"
 import { ProjectDialog } from "./project-dialog"
@@ -44,13 +46,20 @@ function ProjectListItem({ project, isSelected, onSelect }: ProjectListItemProps
         isDragging && "opacity-30",
       )}
     >
-      <button
-        className="shrink-0 pl-1.5 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-        {...listeners}
-        {...attributes}
-      >
-        <GripVertical className="size-3.5" />
-      </button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Drag to reorder ${project.name}`}
+            className="shrink-0 pl-1.5 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity"
+            {...listeners}
+            {...attributes}
+          >
+            <GripVertical className="size-3.5" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>Drag to reorder</TooltipContent>
+      </Tooltip>
       <button onClick={onSelect} className="flex-1 min-w-0 text-left pr-3 py-2">
         <p className="text-sm font-medium truncate">{project.name}</p>
         <p className="text-xs text-muted-foreground">{project.week_count}w · {project.start_date}</p>
@@ -74,6 +83,16 @@ export function ProjectList() {
 
   useEffect(() => { loadProjects() }, [loadProjects])
 
+  // Ctrl+K "New project" deep link: ?new=1 opens the dialog once.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    if (!searchParams.has("new")) return
+    const next = new URLSearchParams(searchParams)
+    next.delete("new")
+    setSearchParams(next, { replace: true })
+    setDialogOpen(true)
+  }, [searchParams, setSearchParams])
+
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return
     const ids       = projects.map(p => p.id)
@@ -86,11 +105,10 @@ export function ProjectList() {
   return (
     <>
       <div className="flex flex-col shrink-0 border-r w-[200px]">
-        <div className="flex items-center justify-between px-4 py-[13px] border-b">
-          <span className="text-sm font-semibold">Projects</span>
-          <Button variant="ghost" size="icon-sm" onClick={() => setDialogOpen(true)}>
-            <Plus className="size-4" />
-          </Button>
+        <div className="flex items-center justify-end px-4 py-3 border-b">
+          <IconButton label="New project" variant="ghost" size="icon-sm" onClick={() => setDialogOpen(true)}>
+            <Plus className="size-3.5" />
+          </IconButton>
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 space-y-0.5">

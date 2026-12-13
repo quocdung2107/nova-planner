@@ -125,7 +125,7 @@ export function TagInput({ tags, suggestions = [], onChange, placeholder }: TagI
                 className="rounded-sm opacity-60 hover:opacity-100 transition-opacity"
                 onClick={e => { e.stopPropagation(); removeTag(tag) }}
               >
-                <X className="size-2.5" />
+                <X className="size-3" />
               </button>
             </TagBadge>
           ))}

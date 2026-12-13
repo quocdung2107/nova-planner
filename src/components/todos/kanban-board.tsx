@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "react-router"
 import {
   DndContext,
   DragEndEvent,
@@ -26,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "#components/ui/alert-dialog"
 import { Button, buttonVariants } from "#components/ui/button"
+import { PageHeader } from "#components/page-header"
 import { Input } from "#components/ui/input"
 import { Skeleton } from "#components/ui/skeleton"
 import { cn } from "#lib/utils"
@@ -61,6 +63,27 @@ export function KanbanBoard() {
   )
 
   useEffect(() => { loadTodos() }, [loadTodos])
+
+  // Deep links from Ctrl+K / Dashboard: ?task=<id> opens that task's edit
+  // dialog, ?new=1 opens the create dialog. Params are consumed + cleared.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    const taskId = searchParams.get("task")
+    const wantsNew = searchParams.has("new")
+    if (!taskId && !wantsNew) return
+    if (taskId && loading) return // wait until todos are in
+    const next = new URLSearchParams(searchParams)
+    next.delete("task")
+    next.delete("new")
+    setSearchParams(next, { replace: true })
+    if (taskId) {
+      const task = todos.find(t => t.id === taskId)
+      if (task) openEdit(task)
+    } else if (wantsNew) {
+      openCreate("todo")
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, loading, todos])
 
   // Client-side search filter
   const filtered = useMemo(() => {
@@ -238,27 +261,30 @@ export function KanbanBoard() {
   // ── Render ───────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="flex gap-4 h-full">
-        {COLUMNS.map(s => (
-          <div key={s} className="flex-1 space-y-2">
-            <Skeleton className="h-6 w-28" />
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-16 w-full rounded-xl" />
-          </div>
-        ))}
+      <div className="flex flex-col gap-4 h-full">
+        <PageHeader title="Tasks" description="Everything on your plate, from to do to done." />
+        <div className="flex gap-4 flex-1">
+          {COLUMNS.map(s => (
+            <div key={s} className="flex-1 space-y-2">
+              <Skeleton className="h-6 w-28" />
+              <Skeleton className="h-24 w-full rounded-xl" />
+              <Skeleton className="h-16 w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
     <div className={cn("flex flex-col gap-4 h-full")}>
-      {/* Search bar */}
-      <div className="flex items-center gap-2">
-        <div className="relative max-w-sm flex-1">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+      <PageHeader title="Tasks" description="Everything on your plate, from to do to done.">
+        <div className="relative w-64 max-w-full">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            className="pl-8 h-8 text-sm"
-            placeholder="Search todos..."
+            className="pl-8 h-9 text-sm"
+            placeholder="Search tasks..."
+            aria-label="Search tasks"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
@@ -272,7 +298,7 @@ export function KanbanBoard() {
           <Archive className="size-3.5" />
           Archived
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Kanban columns */}
       <DndContext
@@ -325,10 +351,10 @@ export function KanbanBoard() {
       <AlertDialog open={clearConfirmOpen} onOpenChange={setClearConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Clear completed todos?</AlertDialogTitle>
+            <AlertDialogTitle>Clear completed tasks?</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete {byStatus.completed.length} completed{" "}
-              {byStatus.completed.length === 1 ? "todo" : "todos"}. This action cannot be undone.
+              {byStatus.completed.length === 1 ? "task" : "tasks"}. This action cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

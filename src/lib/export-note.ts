@@ -3,6 +3,7 @@ import { save } from "@tauri-apps/plugin-dialog"
 import { jsPDF } from "jspdf"
 import { autoTable } from "jspdf-autotable"
 import { getProfile } from "#lib/profile"
+import { formatDate, formatDateTime } from "#lib/format-date"
 import { getPdfFooterTemplate, DEFAULT_PDF_FOOTER_TEMPLATE } from "#lib/export-settings"
 
 import interRegularUrl from "@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf?url"
@@ -510,10 +511,10 @@ function renderFooterTemplate(template: string, authorName: string | null, dateO
   // dateOverride comes from a <DatePicker> value (YYYY-MM-DD); parse it as local,
   // not UTC midnight, so it doesn't shift a day depending on the user's timezone.
   const dateText = dateOverride
-    ? new Date(`${dateOverride}T00:00:00`).toLocaleDateString(undefined, {
+    ? formatDate(new Date(`${dateOverride}T00:00:00`), {
         year: "numeric", month: "short", day: "numeric",
       })
-    : new Date().toLocaleString(undefined, {
+    : formatDateTime(new Date(), {
         year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
       })
   return template

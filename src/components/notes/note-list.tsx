@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react"
 import { Search, Plus, Eye, EyeOff } from "lucide-react"
 import { useDebounce } from "use-debounce"
-import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import { Input } from "#components/ui/input"
 import { Skeleton } from "#components/ui/skeleton"
 import { NoteListItem } from "./note-list-item"
 import { useNotesStore } from "#store/notes"
 import { noteDisplayTitle } from "#lib/types/note"
 import { cn } from "#lib/utils"
+import { formatDate } from "#lib/format-date"
 
 const PRIVACY_MODE_KEY = "personal-os-notes-privacy-mode"
 
@@ -24,7 +25,7 @@ function relativeDate(iso: string): string {
   const d = new Date(iso)
   if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString(undefined, sameYear
+  return formatDate(d, sameYear
     ? { month: "short", day: "numeric" }
     : { month: "short", day: "numeric", year: "numeric" })
 }
@@ -35,7 +36,7 @@ export function NoteList() {
   const loading    = useNotesStore(s => s.loading)
   const { loadNotes, selectNote, createNote, searchNotes } = useNotesStore.getState()
 
-  const [search]           = useState("")
+  const [search, setSearch] = useState("")
   const [debouncedSearch]  = useDebounce(search, 300)
   const [privacyMode, setPrivacyMode] = useState(
     () => localStorage.getItem(PRIVACY_MODE_KEY) === "true"
@@ -60,32 +61,32 @@ export function NoteList() {
   return (
     <div className={cn("flex flex-col shrink-0 border-r w-[280px]")}>
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b">
-        <span className="text-sm font-semibold">Notes</span>
+      <div className="flex items-center justify-end px-4 py-3 border-b">
         <div className="flex items-center">
-          <Button
+          <IconButton
+            label={privacyMode ? "Show note titles" : "Hide note titles"}
             variant="ghost"
             size="icon-sm"
             onClick={togglePrivacyMode}
-            title={privacyMode ? "Show note titles" : "Hide note titles"}
           >
-            {privacyMode ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-          </Button>
-          <Button variant="ghost" size="icon-sm" onClick={createNote}>
-            <Plus className="size-4" />
-          </Button>
+            {privacyMode ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+          </IconButton>
+          <IconButton label="New note" variant="ghost" size="icon-sm" onClick={createNote}>
+            <Plus className="size-3.5" />
+          </IconButton>
         </div>
       </div>
 
       {/* Search — rendered but wired up via controlled input */}
       <div className="px-3 py-2 border-b">
         <div className="relative">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
-            className="pl-8 h-8 text-sm"
+            className="pl-8 h-9 text-sm"
             placeholder="Search notes…"
-            defaultValue={search}
-            onChange={e => useNotesStore.getState().searchNotes(e.target.value.trim())}
+            aria-label="Search notes"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
           />
         </div>
       </div>

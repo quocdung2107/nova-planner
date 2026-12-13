@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Cloud, CloudOff, RefreshCw } from "lucide-react"
-import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import { syncTodos } from "#lib/sync"
 import { cn } from "#lib/utils"
 
@@ -23,11 +23,11 @@ export function CloudSyncButton() {
   }
 
   return (
-    <Button
+    <IconButton
       variant="ghost"
       size="icon"
       onClick={handleSync}
-      title={
+      label={
         status === "syncing" ? "Syncing..."  :
         status === "done"    ? "Synced"      :
         status === "error"   ? "Sync failed" :
@@ -41,6 +41,6 @@ export function CloudSyncButton() {
       ) : (
         <Cloud className={cn("size-4", status === "done" && "text-green-500")} />
       )}
-    </Button>
+    </IconButton>
   )
 }

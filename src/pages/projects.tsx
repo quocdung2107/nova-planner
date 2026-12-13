@@ -1,6 +1,7 @@
 import { FolderKanban } from "lucide-react"
 import { ProjectList } from "#components/projects/project-list"
 import { GanttView } from "#components/projects/gantt-view"
+import { PageHeader } from "#components/page-header"
 import { useProjectsStore } from "#store/projects"
 
 function EmptyState() {
@@ -20,10 +21,17 @@ export default function ProjectsPage() {
   const project    = useProjectsStore(s => s.projects.find(p => p.id === s.selectedId))
 
   return (
-    <div className="flex h-[calc(100%+3rem)] gap-0 -m-6">
-      <ProjectList />
-      <div className="flex-1 min-w-0">
-        {selectedId && project ? <GanttView project={project} /> : <EmptyState />}
+    <div className="flex h-[calc(100%+2rem)] flex-col -m-4 sm:h-[calc(100%+3rem)] sm:-m-6">
+      <PageHeader
+        title="Projects"
+        description="Timelines and phases for bigger pieces of work."
+        className="px-4 pt-5 pb-4 sm:px-6"
+      />
+      <div className="flex flex-1 min-h-0 border-t">
+        <ProjectList />
+        <div className="flex-1 min-w-0">
+          {selectedId && project ? <GanttView project={project} /> : <EmptyState />}
+        </div>
       </div>
     </div>
   )

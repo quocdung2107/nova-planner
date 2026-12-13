@@ -3,8 +3,9 @@ import { Globe, Trash2, ExternalLink } from "lucide-react"
 import { openUrl } from "@tauri-apps/plugin-opener"
 
 import { TagBadge } from "#components/ui/tag-input"
-import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import { cn } from "#lib/utils"
+import { formatDate } from "#lib/format-date"
 import { updateLink, deleteLink } from "#lib/links"
 import { useLinksStore } from "#store/links"
 import type { LinkWithTags } from "#lib/types/link"
@@ -77,7 +78,7 @@ export function LinkListItem({ link, onTagClick }: LinkListItemProps) {
             >
               {link.title}
             </p>
-            <ExternalLink className="size-3 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+            <ExternalLink className="size-3.5 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity" />
           </div>
         )}
 
@@ -108,16 +109,18 @@ export function LinkListItem({ link, onTagClick }: LinkListItemProps) {
       {/* Date + delete */}
       <div className="flex shrink-0 items-center gap-1">
         <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {new Date(link.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          {formatDate(new Date(link.created_at), { month: "short", day: "numeric" })}
         </span>
-        <Button
+        <IconButton
+          label={`Delete link ${link.title}`}
+          tooltip="Delete link"
           variant="ghost"
           size="icon-sm"
-          className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+          className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity"
           onClick={handleDelete}
         >
           <Trash2 className="size-3.5" />
-        </Button>
+        </IconButton>
       </div>
     </div>
   )

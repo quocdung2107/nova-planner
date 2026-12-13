@@ -3,6 +3,8 @@ import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { Archive, MoreHorizontal, Plus, Trash2 } from "lucide-react"
 
 import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/ui/tooltip"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +16,7 @@ import type { Todo, TodoStatus } from "#lib/types/todo"
 import { TodoCard } from "./todo-card"
 
 const columnConfig: Record<TodoStatus, { label: string; dot: string }> = {
-  todo:        { label: "Todo",        dot: "bg-muted-foreground/40" },
+  todo:        { label: "To do",        dot: "bg-muted-foreground/40" },
   in_progress: { label: "In Progress", dot: "bg-accent-ink" },
   completed:   { label: "Completed",   dot: "bg-emerald-500" },
 }
@@ -46,15 +48,21 @@ export function KanbanColumn({ status, todos, isDropTarget, onAdd, onEdit, onDel
         <span className="text-xs text-muted-foreground tabular-nums">{todos.length}</span>
         {showCompletedActions && (
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                className="ml-auto text-muted-foreground hover:text-foreground"
-              >
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Completed column actions"
+                    className="ml-auto text-muted-foreground hover:text-foreground"
+                  >
+                    <MoreHorizontal className="size-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>Column actions</TooltipContent>
+            </Tooltip>
             <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem onClick={onArchiveCompleted}>
                 <Archive className="size-4" />
@@ -67,14 +75,15 @@ export function KanbanColumn({ status, todos, isDropTarget, onAdd, onEdit, onDel
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <Button
+        <IconButton
+          label={`Add task to ${label}`}
           variant="ghost"
           size="icon-sm"
           onClick={onAdd}
           className={cn("text-muted-foreground hover:text-foreground", !showCompletedActions && "ml-auto")}
         >
           <Plus className="size-4" />
-        </Button>
+        </IconButton>
       </div>
 
       {/* Droppable area — outer div scrolls, inner div lays out cards */}

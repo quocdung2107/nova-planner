@@ -1,3 +1,5 @@
+import { formatDate } from "#lib/format-date"
+
 export interface WeekHeader {
   weekNum:   number
   date:      string
@@ -26,7 +28,7 @@ export function getWeekHeaders(startDate: string, weekCount: number): WeekHeader
     d.setDate(d.getDate() + i * 7)
     return {
       weekNum:   i + 1,
-      date:      d.toLocaleDateString(undefined, { month: "numeric", day: "numeric", year: "numeric" }),
+      date:      formatDate(d, { month: "numeric", day: "numeric", year: "numeric" }),
       isCurrent: current === i + 1,
     }
   })
@@ -39,7 +41,7 @@ export function getProjectDateRange(startDate: string, weekCount: number): strin
   const thisYear = new Date().getFullYear()
   const base: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" }
   const withYear: Intl.DateTimeFormatOptions = { ...base, year: "numeric" }
-  const startStr = start.toLocaleDateString(undefined, start.getFullYear() !== thisYear ? withYear : base)
-  const endStr   = end.toLocaleDateString(undefined, withYear)
+  const startStr = formatDate(start, start.getFullYear() !== thisYear ? withYear : base)
+  const endStr   = formatDate(end, withYear)
   return `${startStr} – ${endStr}`
 }

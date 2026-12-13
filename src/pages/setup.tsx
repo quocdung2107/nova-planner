@@ -8,8 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
 import { ArrowRight, HardDrive, Loader2, ShieldCheck, WifiOff } from "lucide-react"
 
-import logoLight from "#assets/logo-light.svg"
-import logoDark from "#assets/logo-dark.svg"
+import logo from "#assets/logo.svg"
 import { setAppMode } from "#lib/config"
 import { saveProfile } from "#lib/profile"
 import { Button } from "#components/ui/button"
@@ -80,8 +79,7 @@ export default function SetupPage() {
         {/* Brand */}
         <div className="space-y-4 text-center">
           <div className="flex justify-center">
-            <img src={logoLight} alt="NOVA Planner" className="size-14 dark:hidden" />
-            <img src={logoDark} alt="NOVA Planner" className="hidden size-14 dark:block" />
+            <img src={logo} alt="NOVA Planner" className="size-14" />
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-semibold tracking-tight">
@@ -99,7 +97,7 @@ export default function SetupPage() {
               <span
                 key={i}
                 className={cn(
-                  "h-1.5 rounded-full transition-all",
+                  "h-1.5 rounded-full transition-[width,background-color] duration-200 ease-out",
                   i === stepIndex ? "w-8 bg-primary" : "w-3 bg-border"
                 )}
               />

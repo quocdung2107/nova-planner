@@ -4,6 +4,7 @@ import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { Tooltip, TooltipContent, TooltipTrigger } from "#components/ui/tooltip"
 import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "#components/ui/dropdown-menu"
@@ -39,21 +40,29 @@ function SeparatorRow({ weekCount, onDelete, setNodeRef, style, isDragging, list
       className={cn("group grid border-b-2 border-border/50", isDragging && "opacity-30")}
     >
       <div className="bg-background border-r flex items-center gap-1 pl-1.5 pr-2">
-        <button
-          className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-          {...listeners}
-          {...attributes}
-        >
-          <GripVertical className="size-3.5" />
-        </button>
-        <Button
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label="Drag to reorder separator"
+              className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity"
+              {...listeners}
+              {...attributes}
+            >
+              <GripVertical className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Drag to reorder</TooltipContent>
+        </Tooltip>
+        <IconButton
+          label="Delete separator"
           variant="ghost"
           size="icon-xs"
-          className="ml-auto opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+          className="ml-auto opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
           onClick={onDelete}
         >
-          <Trash2 className="size-3" />
-        </Button>
+          <Trash2 className="size-3.5" />
+        </IconButton>
       </div>
       <div className="bg-background border-r" />
     </div>
@@ -102,13 +111,20 @@ export function GanttRow({ item, weekCount, onEdit, onDelete }: GanttRowProps) {
       {/* Task */}
       <div className="z-20 flex items-center gap-1.5 border-r bg-background pl-1.5 pr-3"
         style={{ gridColumn: 1, gridRow: 1 }}>
-        <button
-          className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-          {...listeners}
-          {...attributes}
-        >
-          <GripVertical className="size-3.5" />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Drag to reorder ${item.title}`}
+              className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity"
+              {...listeners}
+              {...attributes}
+            >
+              <GripVertical className="size-3.5" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Drag to reorder</TooltipContent>
+        </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
             <span
@@ -124,7 +140,7 @@ export function GanttRow({ item, weekCount, onEdit, onDelete }: GanttRowProps) {
             >
               <span className="truncate">{item.title}</span>
               {item.jira_ticket?.startsWith("http") && (
-                <ExternalLink className="size-3 shrink-0 text-muted-foreground" />
+                <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
               )}
             </span>
           </TooltipTrigger>
@@ -145,13 +161,18 @@ export function GanttRow({ item, weekCount, onEdit, onDelete }: GanttRowProps) {
             </TooltipContent>
           </Tooltip>
         )}
-        <div className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-xs">
-                <MoreHorizontal className="size-3.5" />
-              </Button>
-            </DropdownMenuTrigger>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-xs" aria-label={`More actions for ${item.title}`}>
+                    <MoreHorizontal className="size-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>More actions</TooltipContent>
+            </Tooltip>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => onEdit(item)}>
                 <Pencil className="size-3.5" />

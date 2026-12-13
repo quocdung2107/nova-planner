@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react"
+import { useSearchParams } from "react-router"
 import { Search, Plus, Link2 } from "lucide-react"
 import { useDebounce } from "use-debounce"
 import { useVirtualizer } from "@tanstack/react-virtual"
 
 import { Button } from "#components/ui/button"
+import { PageHeader } from "#components/page-header"
 import { Input } from "#components/ui/input"
 import { Badge } from "#components/ui/badge"
 import { Skeleton } from "#components/ui/skeleton"
@@ -34,6 +36,16 @@ export function LinkList() {
     estimateSize:    () => 80,   // estimated row height in px
     overscan:        5,
   })
+
+  // Ctrl+K "Save link" deep link: ?new=1 opens the dialog once.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    if (!searchParams.has("new")) return
+    const next = new URLSearchParams(searchParams)
+    next.delete("new")
+    setSearchParams(next, { replace: true })
+    setDialogOpen(true)
+  }, [searchParams, setSearchParams])
 
   // Single first-page load path lives in the search/filter effect below
   // (it runs on mount with empty search + null tag), so no separate
@@ -102,22 +114,22 @@ export function LinkList() {
 
   return (
     <div className="flex flex-col gap-4 h-full">
-      {/* Toolbar */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+      <PageHeader title="Links" description="Pages you saved to read or revisit later.">
+        <div className="relative w-64 max-w-full">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             className="pl-8 h-9 text-sm"
             placeholder="Search links…"
+            aria-label="Search links"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
         </div>
-        <Button className="ml-auto" onClick={() => setDialogOpen(true)}>
+        <Button onClick={() => setDialogOpen(true)}>
           <Plus className="size-4" />
-          Save link
+          Add link
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Tag filter pills */}
       {allTags.length > 0 && (

@@ -1,8 +1,7 @@
 import React from "react"
 import { Check, Copy, RotateCcw } from "lucide-react"
 
-import logoLight from "#assets/logo-light.svg"
-import logoDark from "#assets/logo-dark.svg"
+import logo from "#assets/logo.svg"
 import { Button } from "#components/ui/button"
 
 interface State {
@@ -42,8 +41,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       <div className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
         <div className="w-full max-w-md space-y-6 text-center">
           <div className="flex justify-center">
-            <img src={logoLight} alt="NOVA Planner" className="size-12 dark:hidden" />
-            <img src={logoDark} alt="NOVA Planner" className="hidden size-12 dark:block" />
+            <img src={logo} alt="NOVA Planner" className="size-12" />
           </div>
           <div className="space-y-2">
             <h1 className="text-xl font-semibold tracking-tight">Something went wrong</h1>

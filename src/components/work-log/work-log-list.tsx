@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react"
+import { useSearchParams } from "react-router"
 import { Search, Plus, X, ClipboardList } from "lucide-react"
 import { useDebounce } from "use-debounce"
 
 import { Button } from "#components/ui/button"
+import { PageHeader } from "#components/page-header"
 import { Input } from "#components/ui/input"
 import { Skeleton } from "#components/ui/skeleton"
 import { DatePicker } from "#components/ui/date-picker"
@@ -28,6 +30,17 @@ export function WorkLogList() {
   const hasFilters = !!search || !!dateFrom || !!dateTo
 
   useEffect(() => { loadWorkLogs() }, [loadWorkLogs])
+
+  // Ctrl+K "New work log entry" deep link: ?new=1 opens the dialog once.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    if (!searchParams.has("new")) return
+    const next = new URLSearchParams(searchParams)
+    next.delete("new")
+    setSearchParams(next, { replace: true })
+    openCreate()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
 
   useEffect(() => {
     const handler = () => refreshWorkLogs()
@@ -76,22 +89,22 @@ export function WorkLogList() {
 
   return (
     <div className="flex flex-col gap-4 h-full">
-      {/* Row 1 — Search + Add */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+      <PageHeader title="Work Log" description="A record of what you worked on, week by week.">
+        <div className="relative w-64 max-w-full">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
           <Input
             className="pl-8 h-9 text-sm"
             placeholder="Search entries…"
+            aria-label="Search work log entries"
             value={search}
             onChange={e => setSearch(e.target.value)}
           />
         </div>
-        <Button className="ml-auto" onClick={openCreate}>
+        <Button onClick={openCreate}>
           <Plus className="size-4" />
           Add entry
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Row 2 — Date range + presets + clear */}
       <div className="flex items-center gap-2 flex-wrap">
@@ -109,7 +122,7 @@ export function WorkLogList() {
 
         {hasFilters && (
           <Button variant="ghost" size="xs" className="text-muted-foreground ml-auto" onClick={clearFilters}>
-            <X className="size-3" />
+            <X className="size-3.5" />
             Clear
           </Button>
         )}

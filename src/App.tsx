@@ -1,15 +1,15 @@
 import { lazy, Suspense, type ReactNode } from "react"
 import { createHashRouter, RouterProvider, Navigate, redirect } from "react-router"
-import { Loader2 } from "lucide-react"
 import "./App.css"
 
 import { getTursoConfig, getAppMode } from "#lib/config"
 import { getProfile } from "#lib/profile"
 import { Layout }         from "#components/layout"
+import SetupPage     from "#pages/setup"
+import DashboardPage from "#pages/dashboard"
+import logo from "#assets/logo.svg"
 import { Toaster }        from "#components/ui/sonner"
 
-const SetupPage     = lazy(() => import("#pages/setup"))
-const DashboardPage = lazy(() => import("#pages/dashboard"))
 const LinksPage     = lazy(() => import("#pages/links"))
 const TodoPage      = lazy(() => import("#pages/todo"))
 const CalendarPage  = lazy(() => import("#pages/calendar"))
@@ -20,8 +20,8 @@ const NotesPage     = lazy(() => import("#pages/notes"))
 
 function PageFallback() {
   return (
-    <div className="flex h-full w-full items-center justify-center">
-      <Loader2 className="size-6 animate-spin text-muted-foreground" />
+    <div className="flex h-full w-full items-center justify-center" role="status" aria-label="Loading">
+      <img src={logo} alt="" className="size-10 animate-pulse" />
     </div>
   )
 }

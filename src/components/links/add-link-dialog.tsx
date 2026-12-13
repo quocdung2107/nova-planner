@@ -170,7 +170,7 @@ export function AddLinkDialog({ open, onOpenChange }: AddLinkDialogProps) {
               {/* Tags */}
               <div className="space-y-2">
                 <Label>
-                  Tags <span className="text-muted-foreground font-normal">(optional)</span>
+                  Tags
                 </Label>
                 <LinkTagInput tags={tags} suggestions={allTags} onChange={setTags} />
               </div>

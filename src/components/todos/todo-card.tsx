@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { Calendar, ClipboardList, GripVertical, MoreHorizontal, Pencil, Trash2 } from "lucide-react"
@@ -11,20 +12,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "#components/ui/dropdown-menu"
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/ui/tooltip"
 import { cn } from "#lib/utils"
-import type { Todo, TodoPriority } from "#lib/types/todo"
-
-const priorityConfig: Record<TodoPriority, { label: string; className: string }> = {
-  low:    { label: "Low",    className: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20" },
-  medium: { label: "Medium", className: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20" },
-  high:   { label: "High",   className: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20" },
-}
+import type { Todo } from "#lib/types/todo"
+import { PRIORITY_STYLES } from "#lib/priority"
+import { formatDate } from "#lib/format-date"
 
 function formatDueDate(dateStr: string) {
   const [y, m, d] = dateStr.split("-").map(Number)
-  return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(
-    new Date(y, m - 1, d)
-  )
+  return formatDate(new Date(y, m - 1, d), { month: "short", day: "numeric" })
 }
 
 function isOverdue(dateStr: string, status: Todo["status"]) {
@@ -52,13 +48,25 @@ export function TodoCard({ todo, onEdit, onDelete, onAddWorkLog, isOverlay }: To
     transition,
   }
 
+  // Clicking the card body opens edit; a drag that ends on the card must
+  // not. Remember where the pointer went down and ignore moved clicks.
+  const pointerDownAt = useRef<{ x: number; y: number } | null>(null)
+
   return (
     <Card
       ref={setNodeRef}
       style={style}
+      onPointerDownCapture={e => { pointerDownAt.current = { x: e.clientX, y: e.clientY } }}
+      onClick={e => {
+        if (isOverlay) return
+        const start = pointerDownAt.current
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) return
+        onEdit(todo)
+      }}
       className={cn(
         "select-none py-0 gap-0 shadow-none",
         "transition-colors hover:bg-accent/50",
+        !isOverlay && "cursor-pointer",
         isDragging && !isOverlay && "opacity-30",
         isOverlay && "rotate-2 shadow-lg cursor-grabbing",
       )}
@@ -66,30 +74,51 @@ export function TodoCard({ todo, onEdit, onDelete, onAddWorkLog, isOverlay }: To
       <CardContent className="p-2.5 space-y-1.5 group">
         {/* Title row */}
         <div className="flex items-center gap-1.5">
-          <button
-            className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
-            {...listeners}
-            {...attributes}
-          >
-            <GripVertical className="size-3.5" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label={`Drag to reorder ${todo.title}`}
+                onClick={e => e.stopPropagation()}
+                className="shrink-0 cursor-grab touch-none text-muted-foreground opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 transition-opacity"
+                {...listeners}
+                {...attributes}
+              >
+                <GripVertical className="size-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>Drag to reorder</TooltipContent>
+          </Tooltip>
 
-          <p className="flex-1 text-sm font-medium leading-snug line-clamp-2">
+          <button
+            type="button"
+            disabled={isOverlay}
+            className="flex-1 text-left text-sm font-medium leading-snug line-clamp-2 cursor-pointer disabled:cursor-grabbing"
+          >
             {todo.title}
-          </p>
+          </button>
 
           {!isOverlay && (
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity -mr-1"
-                >
-                  <MoreHorizontal className="size-3.5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`More actions for ${todo.title}`}
+                      onClick={e => e.stopPropagation()}
+                      className="shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 transition-opacity -mr-1"
+                    >
+                      <MoreHorizontal className="size-3.5" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent>More actions</TooltipContent>
+              </Tooltip>
+              {/* Portal clicks still bubble through React to the card's
+                  edit handler — stop them here (Delete must not reopen). */}
+              <DropdownMenuContent align="end" onClick={e => e.stopPropagation()}>
                 <DropdownMenuItem onSelect={() => onEdit(todo)}>
                   <Pencil />
                   Edit
@@ -125,9 +154,9 @@ export function TodoCard({ todo, onEdit, onDelete, onAddWorkLog, isOverlay }: To
             {todo.priority && (
               <Badge
                 variant="outline"
-                className={cn("text-[10px] px-1.5 py-0 h-4", priorityConfig[todo.priority].className)}
+                className={cn("text-[10px] px-1.5 py-0 h-4", PRIORITY_STYLES[todo.priority].badge)}
               >
-                {priorityConfig[todo.priority].label}
+                {PRIORITY_STYLES[todo.priority].label}
               </Badge>
             )}
             {todo.due_date && (
@@ -139,7 +168,7 @@ export function TodoCard({ todo, onEdit, onDelete, onAddWorkLog, isOverlay }: To
                     : "text-muted-foreground"
                 )}
               >
-                <Calendar className="size-2.5" />
+                <Calendar className="size-3" />
                 {formatDueDate(todo.due_date)}
               </span>
             )}

@@ -96,7 +96,7 @@ export function TodoDialog({ open, onOpenChange, todo, defaultStatus = "todo", d
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{isEditing ? "Edit Todo" : "Add Todo"}</DialogTitle>
+          <DialogTitle>{isEditing ? "Edit task" : "Add task"}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -122,7 +122,7 @@ export function TodoDialog({ open, onOpenChange, todo, defaultStatus = "todo", d
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="Add more details..."
@@ -143,7 +143,7 @@ export function TodoDialog({ open, onOpenChange, todo, defaultStatus = "todo", d
                 name="priority"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Priority <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                    <FormLabel>Priority</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
@@ -168,7 +168,7 @@ export function TodoDialog({ open, onOpenChange, todo, defaultStatus = "todo", d
                 name="due_date"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Due date <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                    <FormLabel>Due date</FormLabel>
                     <FormControl>
                       <DatePicker
                         value={field.value || undefined}
@@ -198,7 +198,7 @@ export function TodoDialog({ open, onOpenChange, todo, defaultStatus = "todo", d
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="todo">Todo</SelectItem>
+                        <SelectItem value="todo">To do</SelectItem>
                         <SelectItem value="in_progress">In Progress</SelectItem>
                         <SelectItem value="completed">Completed</SelectItem>
                       </SelectContent>

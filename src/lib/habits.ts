@@ -56,7 +56,7 @@ export async function createHabit(input: CreateHabitInput): Promise<Habit> {
   const habit: Habit = {
     id,
     name:       input.name,
-    color:      input.color ?? "emerald",
+    color:      input.color ?? "violet", // brand default (GĐ5); old rows keep their saved color
     position,
     archived:   false,
     created_at: now,

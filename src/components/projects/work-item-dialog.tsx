@@ -124,12 +124,12 @@ export function WorkItemDialog({ open, onOpenChange, item }: WorkItemDialogProps
           </div>
 
           <div className="space-y-2">
-            <Label>Resource <span className="text-muted-foreground font-normal">(optional)</span></Label>
+            <Label>Resource</Label>
             <ResourceNameInput value={person} suggestions={personSuggestions} onChange={setPerson} />
           </div>
 
           <div className="space-y-2">
-            <Label>Jira ticket <span className="text-muted-foreground font-normal">(optional)</span></Label>
+            <Label>Jira ticket</Label>
             <Input placeholder="e.g. KM-1234" value={jiraTicket} onChange={e => setJiraTicket(e.target.value)} />
           </div>
 
@@ -157,7 +157,7 @@ export function WorkItemDialog({ open, onOpenChange, item }: WorkItemDialogProps
           </div>
 
           <div className="space-y-2">
-            <Label>Comment <span className="text-muted-foreground font-normal">(optional)</span></Label>
+            <Label>Comment</Label>
             <Textarea placeholder="Notes visible as tooltip on hover…" className="resize-none" rows={2}
               value={comment} onChange={e => setComment(e.target.value)} />
           </div>
@@ -167,7 +167,7 @@ export function WorkItemDialog({ open, onOpenChange, item }: WorkItemDialogProps
 
         <DialogFooter className="gap-2">
           {isEdit && (
-            <Button variant="destructive" size="sm" className="mr-auto"
+            <Button variant="destructive" className="mr-auto"
               onClick={() => { removeWorkItem(item!.id); onOpenChange(false) }}>
               Delete
             </Button>

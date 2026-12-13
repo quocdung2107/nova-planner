@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
-import { Link } from "react-router"
-import { Plus, NotebookPen, Link as LinkIcon, ClipboardList, ListTodo, Flame, TriangleAlert } from "lucide-react"
+import { Link, useNavigate } from "react-router"
+import { openUrl } from "@tauri-apps/plugin-opener"
+import { Plus, NotebookPen, Link as LinkIcon, ClipboardList, ListTodo, Flame, TriangleAlert, ArrowRight, CalendarClock } from "lucide-react"
 
 import { Button } from "#components/ui/button"
 import { Badge } from "#components/ui/badge"
@@ -18,6 +19,8 @@ import { createTodo } from "#lib/todos"
 import { TodoDialog, type TodoFormValues } from "#components/todos/todo-dialog"
 import { Skeleton } from "#components/ui/skeleton"
 import { getProfile } from "#lib/profile"
+import { PRIORITY_STYLES } from "#lib/priority"
+import { formatDate } from "#lib/format-date"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -40,7 +43,7 @@ function relativeDate(iso: string): string {
   const d = new Date(iso)
   if (d.toDateString() === yesterday.toDateString()) return "Yesterday"
   const sameYear = d.getFullYear() === new Date().getFullYear()
-  return d.toLocaleDateString(undefined, sameYear
+  return formatDate(d, sameYear
     ? { month: "short", day: "numeric" }
     : { month: "short", day: "numeric", year: "numeric" })
 }
@@ -64,12 +67,6 @@ function greeting(): string {
   return "Good evening"
 }
 
-const priorityTint: Record<TodoPriority, string> = {
-  high:   "text-red-600 bg-red-500/10 dark:text-red-400",
-  medium: "text-amber-600 bg-amber-500/10 dark:text-amber-400",
-  low:    "text-sky-600 bg-sky-500/10 dark:text-sky-400",
-}
-
 // ── Building blocks ────────────────────────────────────────────────────────────
 
 function SectionHead({ title, to }: { title: string; to?: string }) {
@@ -77,8 +74,9 @@ function SectionHead({ title, to }: { title: string; to?: string }) {
     <div className="flex items-center justify-between">
       <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{title}</h2>
       {to && (
-        <Link to={to} className="text-xs text-muted-foreground hover:text-accent-ink transition-colors">
-          View all →
+        <Link to={to} className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-accent-ink transition-colors">
+          View all
+          <ArrowRight className="size-3.5 transition-transform duration-150 ease-out group-hover:translate-x-0.5" />
         </Link>
       )}
     </div>
@@ -87,7 +85,7 @@ function SectionHead({ title, to }: { title: string; to?: string }) {
 
 function EmptyState({ text }: { text: string }) {
   return (
-    <div className="flex items-center justify-center rounded-lg border border-dashed p-6">
+    <div className="flex items-center justify-center rounded-xl border border-dashed p-6">
       <p className="text-sm text-muted-foreground">{text}</p>
     </div>
   )
@@ -96,6 +94,7 @@ function EmptyState({ text }: { text: string }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function DashboardPage() {
+  const navigate = useNavigate()
   const todos    = useTodosStore(s => s.todos)
   const notes    = useNotesStore(s => s.notes)
   const links    = useLinksStore(s => s.links)
@@ -129,7 +128,7 @@ export default function DashboardPage() {
     getProfile().then(p => setFirstName(p?.name.trim().split(" ")[0] ?? null)).catch(() => {})
   }, [])
 
-  const today = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })
+  const today = formatDate(new Date(), { weekday: "long", month: "long", day: "numeric" })
   const iso = todayISO()
 
   const counts = useMemo(() => ({
@@ -170,22 +169,35 @@ export default function DashboardPage() {
   }, [logs])
 
   const activity = useMemo(() => {
-    type Item = { id: string; kind: "note" | "link" | "work"; title: string; meta: string; date: string; to: string }
+    type Item = { id: string; kind: "note" | "link" | "work"; title: string; meta: string; date: string; url?: string }
     const items: Item[] = [
-      ...notes.map(n => ({ id: n.id, kind: "note" as const, title: noteDisplayTitle(n), meta: "Note",     date: n.updated_at,               to: "/notes" })),
-      ...links.map(l => ({ id: l.id, kind: "link" as const, title: l.title,             meta: domainOf(l.url), date: l.created_at,          to: "/links" })),
-      ...logs.map(w  => ({ id: w.id, kind: "work" as const, title: w.title,             meta: "Work log",  date: w.start_date + "T12:00:00", to: "/work-log" })),
+      ...notes.map(n => ({ id: n.id, kind: "note" as const, title: noteDisplayTitle(n), meta: "Note",     date: n.updated_at })),
+      ...links.map(l => ({ id: l.id, kind: "link" as const, title: l.title,             meta: domainOf(l.url), date: l.created_at, url: l.url })),
+      ...logs.map(w  => ({ id: w.id, kind: "work" as const, title: w.title,             meta: "Work log",  date: w.start_date + "T12:00:00" })),
     ]
     return items.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 7)
   }, [notes, links, logs])
 
   const activityIcon = { note: NotebookPen, link: LinkIcon, work: ClipboardList }
 
+  function openActivity(item: (typeof activity)[number]) {
+    if (item.kind === "note") {
+      useNotesStore.getState().selectNote(item.id)
+      navigate("/notes")
+    } else if (item.kind === "link" && item.url) {
+      openUrl(item.url).catch(console.error)
+    } else {
+      navigate("/work-log")
+    }
+  }
+
+  // "Due today" replaces the old "In Progress" stat, which duplicated the
+  // In Progress section below (audit T3/GĐ6).
   const stats = [
-    { label: "In Progress",    value: counts.inProgress, to: "/todo" },
-    { label: "Notes",          value: notes.length,      to: "/notes" },
-    { label: "Saved Links",    value: links.length,      to: "/links" },
-    { label: "Logged this week", value: thisWeekCount,   to: "/work-log" },
+    { label: "Due today",        value: dueToday.length, icon: CalendarClock, to: "/todo" },
+    { label: "Notes",            value: notes.length,    icon: NotebookPen,   to: "/notes" },
+    { label: "Links",            value: links.length,    icon: LinkIcon,      to: "/links" },
+    { label: "Logged this week", value: thisWeekCount,   icon: ClipboardList, to: "/work-log" },
   ]
 
   return (
@@ -193,7 +205,7 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight">{greeting()}{firstName ? `, ${firstName}` : ""}</h1>
+          <h1 className="text-[22px] font-semibold leading-tight tracking-tight">{greeting()}{firstName ? `, ${firstName}` : ""}</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {today}
             {overdue.length > 0 && <span className="text-destructive"> · {overdue.length} overdue</span>}
@@ -214,7 +226,7 @@ export default function DashboardPage() {
       />
 
       {loadErrors.length > 0 && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3">
           <TriangleAlert className="size-4 shrink-0 text-destructive" />
           <p className="flex-1 text-sm">{loadErrors[0]}</p>
           <Button variant="outline" size="sm" onClick={loadAll}>Try again</Button>
@@ -224,9 +236,9 @@ export default function DashboardPage() {
       {loading && todos.length === 0 && notes.length === 0 && projects.length === 0 ? (
         <div className="space-y-3" aria-label="Loading your dashboard">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[76px] rounded-lg" />)}
+            {[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[76px] rounded-xl" />)}
           </div>
-          <Skeleton className="h-40 rounded-lg" />
+          <Skeleton className="h-40 rounded-xl" />
         </div>
       ) : !loading && loadErrors.length === 0 &&
           todos.length === 0 && notes.length === 0 && links.length === 0 &&
@@ -271,9 +283,12 @@ export default function DashboardPage() {
           <Link
             key={stat.label}
             to={stat.to}
-            className="rounded-lg border bg-card shadow-xs p-4 transition-colors hover:bg-accent/50"
+            className="rounded-xl border bg-card shadow-xs p-4 transition-colors hover:bg-accent/50"
           >
-            <p className="text-2xl font-semibold tabular-nums leading-none">{stat.value}</p>
+            <div className="flex items-start justify-between">
+              <p className="text-2xl font-semibold tabular-nums leading-none">{stat.value}</p>
+              <stat.icon className="size-4 text-accent-ink" aria-hidden />
+            </div>
             <p className="text-xs text-muted-foreground mt-1.5">{stat.label}</p>
           </Link>
         ))}
@@ -290,18 +305,18 @@ export default function DashboardPage() {
               ) : focus.map(t => {
                 const od = t.due_date! < iso
                 return (
-                  <div key={t.id} className="flex items-center gap-3 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
+                  <Link key={t.id} to={`/todo?task=${encodeURIComponent(t.id)}`} className="flex items-center gap-3 rounded-xl border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
                     <span className={cn("size-2 rounded-full shrink-0", od ? "bg-destructive" : "bg-sky-500")} />
                     <span className="flex-1 text-sm truncate">{t.title}</span>
                     {t.priority && (
-                      <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-4", priorityTint[t.priority])}>
-                        {t.priority}
+                      <Badge variant="outline" className={cn("text-[10px] px-1.5 py-0 h-4", PRIORITY_STYLES[t.priority].badge)}>
+                        {PRIORITY_STYLES[t.priority].label}
                       </Badge>
                     )}
                     <span className={cn("text-xs whitespace-nowrap", od ? "text-destructive font-medium" : "text-muted-foreground")}>
                       {od ? "Overdue" : "Today"}
                     </span>
-                  </div>
+                  </Link>
                 )
               })}
             </div>
@@ -315,7 +330,12 @@ export default function DashboardPage() {
               ) : projects.map(project => {
                 const { pct, isDone, detail } = getProjectCompletion(project, progress[project.id])
                 return (
-                  <div key={project.id} className={cn("rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50", isDone && "opacity-60")}>
+                  <Link
+                    key={project.id}
+                    to="/projects"
+                    onClick={() => void useProjectsStore.getState().selectProject(project.id)}
+                    className={cn("block rounded-xl border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50", isDone && "opacity-60")}
+                  >
                     <div className="flex items-baseline justify-between text-sm mb-2">
                       <span className="font-medium flex items-center gap-2">
                         {project.name}
@@ -326,9 +346,9 @@ export default function DashboardPage() {
                       </span>
                     </div>
                     <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div className="h-full bg-accent-ink rounded-full transition-all" style={{ width: `${pct}%` }} />
+                      <div className="h-full bg-accent-ink rounded-full transition-[width] duration-200 ease-out" style={{ width: `${pct}%` }} />
                     </div>
-                  </div>
+                  </Link>
                 )
               })}
             </div>
@@ -343,10 +363,10 @@ export default function DashboardPage() {
               {inProgress.length === 0 ? (
                 <EmptyState text="Nothing in progress right now" />
               ) : inProgress.slice(0, 6).map(todo => (
-                <div key={todo.id} className="flex items-center gap-2.5 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
+                <Link key={todo.id} to={`/todo?task=${encodeURIComponent(todo.id)}`} className="flex items-center gap-2.5 rounded-xl border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50">
                   <span className="size-2 rounded-full bg-accent-ink shrink-0" />
                   <span className="text-sm truncate">{todo.title}</span>
-                </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -359,10 +379,11 @@ export default function DashboardPage() {
               ) : activity.map(item => {
                 const Icon = activityIcon[item.kind]
                 return (
-                  <Link
+                  <button
                     key={`${item.kind}-${item.id}`}
-                    to={item.to}
-                    className="flex items-center gap-3 rounded-lg border bg-card shadow-xs p-3 transition-colors hover:bg-accent/50"
+                    type="button"
+                    onClick={() => openActivity(item)}
+                    className="flex w-full items-center gap-3 rounded-xl border bg-card shadow-xs p-3 text-left transition-colors hover:bg-accent/50"
                   >
                     <div className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-muted">
                       <Icon className="size-4 text-muted-foreground" />
@@ -371,7 +392,7 @@ export default function DashboardPage() {
                       <p className="text-sm truncate">{item.title}</p>
                       <p className="text-xs text-muted-foreground truncate">{item.meta} · {relativeDate(item.date)}</p>
                     </div>
-                  </Link>
+                  </button>
                 )
               })}
             </div>

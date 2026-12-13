@@ -1,8 +1,7 @@
-import { NavLink } from "react-router"
-import { Home, Link, ListTodo, CalendarDays, Flame, FolderKanban, ClipboardList, NotebookPen } from "lucide-react"
+import { NavLink, useLocation } from "react-router"
 
-import logoLight from "#assets/logo-light.svg"
-import logoDark from "#assets/logo-dark.svg"
+import logo from "#assets/logo.svg"
+import { NAV_GROUPS } from "#lib/nav"
 import { NavUser } from "#components/nav-user"
 import {
   Sidebar,
@@ -10,6 +9,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -17,27 +17,17 @@ import {
   SidebarRail,
 } from "#components/ui/sidebar"
 
-const items = [
-  { title: "Dashboard",        to: "/dashboard", icon: Home          },
-  { title: "Todo",             to: "/todo",      icon: ListTodo      },
-  { title: "Calendar",         to: "/calendar",  icon: CalendarDays  },
-  { title: "Habits",           to: "/habits",    icon: Flame         },
-  { title: "Save Links",       to: "/links",     icon: Link          },
-  { title: "Project Planner", to: "/projects",  icon: FolderKanban  },
-  { title: "Work Log",        to: "/work-log",  icon: ClipboardList },
-  { title: "Notes",           to: "/notes",     icon: NotebookPen   },
-]
-
 export function AppSidebar() {
+  const { pathname } = useLocation()
+
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton size="lg" asChild tooltip="NOVA Planner">
               <NavLink to="/dashboard" aria-label="NOVA Planner — go to Dashboard">
-                <img src={logoLight} alt="" className="size-8 shrink-0 dark:hidden" />
-                <img src={logoDark} alt="" className="hidden size-8 shrink-0 dark:block" />
+                <img src={logo} alt="" className="size-8 shrink-0" />
                 <span className="text-base font-semibold tracking-tight">NOVA Planner</span>
               </NavLink>
             </SidebarMenuButton>
@@ -45,24 +35,29 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <NavLink to={item.to}>
-                    {({ isActive }) => (
-                      <SidebarMenuButton isActive={isActive}>
+        {NAV_GROUPS.map(group => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map(item => (
+                  <SidebarMenuItem key={item.to}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname === item.to}
+                      tooltip={item.title}
+                    >
+                      <NavLink to={item.to} aria-current={pathname === item.to ? "page" : undefined}>
                         <item.icon />
                         <span>{item.title}</span>
-                      </SidebarMenuButton>
-                    )}
-                  </NavLink>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

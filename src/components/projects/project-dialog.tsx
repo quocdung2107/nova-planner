@@ -92,7 +92,7 @@ export function ProjectDialog({ open, onOpenChange, project }: ProjectDialogProp
 
         <DialogFooter className="gap-2">
           {isEdit && (
-            <Button variant="destructive" size="sm" onClick={handleDelete} className="mr-auto">
+            <Button variant="destructive" onClick={handleDelete} className="mr-auto">
               Delete
             </Button>
           )}

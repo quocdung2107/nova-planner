@@ -83,7 +83,7 @@ export function ProfileDialog({ open, onOpenChange, onSaved }: ProfileDialogProp
             <FormField control={form.control} name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email <span className="text-muted-foreground font-normal">(optional)</span></FormLabel>
+                  <FormLabel>Email</FormLabel>
                   <FormControl><Input type="email" placeholder="you@example.com" {...field} /></FormControl>
                   <FormMessage />
                 </FormItem>

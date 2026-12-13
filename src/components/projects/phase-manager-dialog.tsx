@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Trash2, ChevronUp, ChevronDown, Plus } from "lucide-react"
 import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "#components/ui/dialog"
 import { Input } from "#components/ui/input"
 import { cn } from "#lib/utils"
@@ -55,21 +56,23 @@ export function PhaseManagerDialog({ open, onOpenChange }: PhaseManagerDialogPro
                   <span className="flex-1 text-sm">{phase.name}</span>
                   <span className="text-xs text-muted-foreground">{count} item{count !== 1 ? "s" : ""}</span>
                   <div className="flex items-center gap-0.5">
-                    <Button variant="ghost" size="icon-xs" disabled={i === 0} onClick={() => movePhase(phase.id, "up")}>
-                      <ChevronUp className="size-3" />
-                    </Button>
-                    <Button variant="ghost" size="icon-xs" disabled={i === phases.length - 1} onClick={() => movePhase(phase.id, "down")}>
-                      <ChevronDown className="size-3" />
-                    </Button>
-                    <Button
+                    <IconButton label={`Move phase ${phase.name} up`} tooltip="Move up" variant="ghost" size="icon-xs" disabled={i === 0} onClick={() => movePhase(phase.id, "up")}>
+                      <ChevronUp className="size-3.5" />
+                    </IconButton>
+                    <IconButton label={`Move phase ${phase.name} down`} tooltip="Move down" variant="ghost" size="icon-xs" disabled={i === phases.length - 1} onClick={() => movePhase(phase.id, "down")}>
+                      <ChevronDown className="size-3.5" />
+                    </IconButton>
+                    <IconButton
+                      label={count > 0 ? `Phase ${phase.name} has items and cannot be deleted` : `Delete phase ${phase.name}`}
+                      tooltip={count > 0 ? "Remove its items first" : "Delete phase"}
                       variant="ghost"
                       size="icon-xs"
                       disabled={count > 0}
                       className={cn(count > 0 ? "opacity-30" : "text-muted-foreground hover:text-destructive")}
                       onClick={() => removePhase(phase.id)}
                     >
-                      <Trash2 className="size-3" />
-                    </Button>
+                      <Trash2 className="size-3.5" />
+                    </IconButton>
                   </div>
                 </div>
               )
@@ -79,6 +82,7 @@ export function PhaseManagerDialog({ open, onOpenChange }: PhaseManagerDialogPro
           <div className="flex items-center gap-2 border-t pt-4">
             <input
               type="color"
+              aria-label="New phase color"
               value={newColor}
               onChange={e => setNewColor(e.target.value)}
               className="size-8 shrink-0 rounded-sm cursor-pointer border border-input"

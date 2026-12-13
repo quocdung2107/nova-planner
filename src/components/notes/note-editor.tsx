@@ -6,6 +6,8 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import rehypeHighlight from "rehype-highlight"
 import { Button } from "#components/ui/button"
+import { IconButton } from "#components/icon-button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "#components/ui/tooltip"
 import { Separator } from "#components/ui/separator"
 import { Textarea } from "#components/ui/textarea"
 import {
@@ -221,10 +223,10 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
     try {
       const created = await createTodo({ title, description })
       useTodosStore.getState().addTodo(created)
-      toast.success("Added to todo")
+      toast.success("Added to Tasks")
     } catch (err) {
       console.error("Failed to create todo from selection:", err)
-      toast.error("Failed to add todo")
+      toast.error("Failed to add task")
     }
   }
 
@@ -307,72 +309,92 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
       {/* Toolbar */}
       <div className="flex items-center justify-between px-5 py-3 border-b shrink-0">
         <div className="flex items-center gap-1">
-          <Button
-            variant={mode === "edit" ? "secondary" : "ghost"}
-            size="xs"
-            onClick={() => handleModeChange("edit")}
-          >
-            <Pencil className="size-3" />
-            Edit
-          </Button>
-          <Button
-            variant={mode === "preview" ? "secondary" : "ghost"}
-            size="xs"
-            onClick={() => handleModeChange("preview")}
-          >
-            <Eye className="size-3" />
-            Preview
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={mode === "edit" ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={mode === "edit"}
+                onClick={() => handleModeChange("edit")}
+              >
+                <Pencil className="size-3.5" />
+                Edit
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Edit markdown</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={mode === "preview" ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={mode === "preview"}
+                onClick={() => handleModeChange("preview")}
+              >
+                <Eye className="size-3.5" />
+                Preview
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Preview — select text to add it as a task</TooltipContent>
+          </Tooltip>
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1">
-            <Button
+            <IconButton
+              label="Decrease font size"
               variant="ghost"
               size="icon-sm"
               onClick={() => changeFontSize(-1)}
               disabled={fontSize <= FONT_SIZE_MIN}
             >
-              <Minus className="size-3" />
-            </Button>
+              <Minus className="size-3.5" />
+            </IconButton>
             <span className="w-6 text-center text-xs text-muted-foreground tabular-nums">{fontSize}</span>
-            <Button
+            <IconButton
+              label="Increase font size"
               variant="ghost"
               size="icon-sm"
               onClick={() => changeFontSize(1)}
               disabled={fontSize >= FONT_SIZE_MAX}
             >
-              <Plus className="size-3" />
-            </Button>
+              <Plus className="size-3.5" />
+            </IconButton>
           </div>
           <Separator orientation="vertical" className="h-4" />
           {saveStatus === "saving" && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Loader2 className="size-3 animate-spin" />
+              <Loader2 className="size-3.5 animate-spin" />
               Saving…
             </span>
           )}
           {saveStatus === "saved" && (
             <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Check className="size-3" />
+              <Check className="size-3.5" />
               Saved
             </span>
           )}
           <Separator orientation="vertical" className="h-4" />
-          <Button
+          <IconButton
+            label={pinned ? "Unpin note" : "Pin note"}
             variant="ghost"
             size="icon-sm"
             className={cn("text-muted-foreground", pinned && "text-foreground")}
             onClick={handleTogglePin}
           >
-            {pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-          </Button>
+            {pinned ? <PinOff className="size-3.5" /> : <Pin className="size-3.5" />}
+          </IconButton>
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" className="text-muted-foreground">
-                <Download className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon-sm" aria-label="Export note" className="text-muted-foreground">
+                    <Download className="size-3.5" />
+                  </Button>
+                </DropdownMenuTrigger>
+              </TooltipTrigger>
+              <TooltipContent>Export note</TooltipContent>
+            </Tooltip>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={handleExportTxt}>
                 <FileText />
@@ -388,14 +410,15 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button
+          <IconButton
+            label="Delete note"
             variant="ghost"
             size="icon-sm"
             className="text-muted-foreground hover:text-destructive"
             onClick={() => setDeleteDialogOpen(true)}
           >
-            <Trash2 className="size-4" />
-          </Button>
+            <Trash2 className="size-3.5" />
+          </IconButton>
         </div>
       </div>
 
@@ -403,7 +426,7 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
       <div className="px-5 pt-4 pb-2 shrink-0 space-y-2">
         <input
           ref={titleInputRef}
-          className="w-full bg-transparent text-xl font-semibold outline-none placeholder:text-muted-foreground"
+          className="w-full bg-transparent text-xl font-semibold outline-none border-b border-transparent pb-1 transition-colors duration-150 ease-out focus:border-primary/40 placeholder:text-muted-foreground"
           placeholder="Untitled"
           value={title}
           onChange={e => handleTitleChange(e.target.value)}
@@ -420,8 +443,8 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
             ref={textareaRef}
             className={cn(
               "h-full w-full resize-none rounded-none border-none shadow-none",
-              "px-5 py-4 font-note-mono leading-relaxed",
-              "focus-visible:ring-0"
+              "px-5 py-4 font-note-mono leading-relaxed placeholder:text-muted-foreground",
+              "focus-visible:ring-0 focus-visible:shadow-[inset_2px_0_0_color-mix(in_oklab,var(--primary)_45%,transparent)]"
             )}
             style={{ fontSize }}
             value={content}
@@ -459,8 +482,8 @@ export function NoteEditor({ noteId }: NoteEditorProps) {
           style={{ top: selectionButton.top, left: selectionButton.left }}
           onClick={() => handleAddSelectionAsTodo(selectionButton.text)}
         >
-          <ListTodo className="size-3" />
-          Add as todo
+          <ListTodo className="size-3.5" />
+          Add as task
         </Button>
       )}
 
